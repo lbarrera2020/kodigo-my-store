@@ -17,10 +17,8 @@ Route::middleware('api.key')->group(function(){
     Route::prefix('v1/user')->group(function(){
         //Registro de usuario
         Route::post('/signin', [User::class, 'register']);
-        //Login de uauario
-        Route::post('/login', function(){
-            return response()->json(['message' => 'User logged in.']);
-        });
+        //Login de usuario
+        Route::post('/login', [User::class, 'login']);
     });
 });
  
