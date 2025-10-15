@@ -1,0 +1,26 @@
+<?php
+
+use App\Http\Controllers\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/user', function (Request $request) {
+    return $request->user();
+})->middleware('auth:sanctum');
+
+Route::get('/public', function (Request $request) {
+    return response()->json(['message' => 'Hola.']);
+})->middleware('api.key');
+
+Route::middleware('api.key')->group(function(){
+    //Agregar prefijo a las rutas
+    Route::prefix('v1/user')->group(function(){
+        //Registro de usuario
+        Route::post('/signin', [User::class, 'register']);
+        //Login de uauario
+        Route::post('/login', function(){
+            return response()->json(['message' => 'User logged in.']);
+        });
+    });
+});
+ 
