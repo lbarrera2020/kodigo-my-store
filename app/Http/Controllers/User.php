@@ -6,9 +6,34 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\User as UserModel;
+use App\Services\JWTService;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class User extends Controller
 {
+    private function getGeolocation($ipAddress){
+        try{
+            $response = Http::timeout(5)->get("https://api.ipquery.io/{$ipAddress}");
+            if($response->successful()){
+                $data = $response->json();
+                return [
+                    'country' => $data['country'] ?? null,
+                    'city' => $data['city'] ?? null,
+                    'latitude' => $data['latitude'] ?? null,
+                    'longitude' => $data['longitude'] ?? null
+                ];
+            }
+        }catch(\Exception $e){
+            Log::warning('Error al obtener geolocalización: ' . $e->getMessage());
+        }
+        return [
+            'country' => null,
+            'city' => null,
+            'latitude' => null,
+            'longitude' => null
+        ];
+    }
     public function register(Request $request)
     {
         // Validar los datos de entrada
@@ -53,7 +78,7 @@ class User extends Controller
             
     }
 
-    public function login(Request $request)
+    public function login(Request $request , JWTService $jwtService)
     {
         // validar datos de entrada
         $validator = Validator::make($request->all(),[
@@ -106,9 +131,20 @@ class User extends Controller
             $user->login_attempts = 0;
             $user->last_login = now();
             $user->save();
+
+            // generar token JWT
+            $tokenPayload = [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'role' => $user->role
+            ];
+            
+            $tokens = $jwtService->generateTokens($tokenPayload);
+
             return response()->json([
                 'status' => 'success',
-                'message' => 'User logged in successfully'
+                'message' => 'User logged in successfully',
+                'data' => $tokens
             ], 200);
 
         }catch(\Exception $e){
