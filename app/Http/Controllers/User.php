@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Session as SessionModel;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -14,26 +15,30 @@ class User extends Controller
 {
     private function getGeolocation($ipAddress){
         try{
-            $response = Http::timeout(5)->get("https://api.ipquery.io/{$ipAddress}");
-            if($response->successful()){
-                $data = $response->json();
-                return [
-                    'country' => $data['country'] ?? null,
-                    'city' => $data['city'] ?? null,
-                    'latitude' => $data['latitude'] ?? null,
-                    'longitude' => $data['longitude'] ?? null
-                ];
-            }
-        }catch(\Exception $e){
-            Log::warning('Error al obtener geolocalización: ' . $e->getMessage());
+           $response = Http::timeout(5)->get("https://api.ipquery.io/{$ipAddress}");
+ 
+           if($response->successful()){
+            $data = $response->json();
+            return [
+                'country' => $data['location']['country'] ?? null,
+                'city' => $data['location']['city'] ?? null,
+                'latitude' => $data['location']['latitude'] ?? null,
+                'longitude' => $data['location']['longitude'] ?? null
+            ];
+           }
         }
-        return [
+        catch(\Exception $e){
+            Log::warning('Error al obtener la geolocalizacion: ' . $e->getMessage());
+        }
+ 
+        /* return [
             'country' => null,
             'city' => null,
             'latitude' => null,
             'longitude' => null
-        ];
+        ]; */
     }
+ 
     public function register(Request $request)
     {
         // Validar los datos de entrada
@@ -83,7 +88,8 @@ class User extends Controller
         // validar datos de entrada
         $validator = Validator::make($request->all(),[
             'email' => 'required|email|max:100',
-            'password' => 'required|string|min:8'
+            'password' => 'required|string|min:8',
+            'ip_public' => 'required|ip'
         ]);
 
         if ($validator->fails()) {
@@ -132,6 +138,21 @@ class User extends Controller
             $user->last_login = now();
             $user->save();
 
+            /**Registrar session con localozacion */
+            $ipAddress = $request->ip_public;
+
+            $geoData = $this->getGeolocation($ipAddress);
+
+            /**Registrar en la base de datos table sessions */
+            SessionModel::create([
+                'user_id' => $user->id,
+                'ip_address' => $ipAddress,
+                'country' => $geoData['country'],
+                'city' => $geoData['city'],
+                'latitude' => $geoData['latitude'],
+                'longitude' => $geoData['longitude']
+            ]);
+
             // generar token JWT
             $tokenPayload = [
                 'user_id' => $user->id,
@@ -144,7 +165,8 @@ class User extends Controller
             return response()->json([
                 'status' => 'success',
                 'message' => 'User logged in successfully',
-                'data' => $tokens
+                'data' => $tokens,
+                'geoData' => $geoData
             ], 200);
 
         }catch(\Exception $e){
