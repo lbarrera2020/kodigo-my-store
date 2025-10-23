@@ -10,6 +10,7 @@ use App\Models\User as UserModel;
 use App\Services\JWTService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use App\Services\WEbHookService;
 
 class User extends Controller
 {
@@ -67,6 +68,17 @@ class User extends Controller
                 'role' => $request->role ?? 'user',
                 'is_active' => true,
                 'login_attempts' => 0,
+            ]);
+
+//ENVIAR EMAIL DE BIENVENIDA USANDO WEBHOOK
+            $webHookService = new WebHookService();
+            $webHookService->sendWelcomeEmail([
+                'type' => 'welcome_new_user',
+                'user' => [
+                    'name' => $request->name,
+                    'lastname' => $request->lastname,
+                    'email' => $request->email
+                ]
             ]);
 
             return response()->json([
@@ -161,6 +173,24 @@ class User extends Controller
             ];
             
             $tokens = $jwtService->generateTokens($tokenPayload);
+
+            // ENVIAR DATOS DE LA SESION USANDO WEBHOOK
+            $webHookService = new WebHookService();
+            $webHookService->sendLoginSession([
+                'type' => 'login_session',
+                'user' => [
+                    'name' => $user->name,
+                    'lastname' => $user->lastname,
+                    'email' => $user->email
+                ],
+                'geolocation' => [
+                    'ip_address' => $geoData['ip_address'] ?? 'unknown',
+                    'country' => $geoData['country'] ?? 'unknown',
+                    'city' => $geoData['city'] ?? 'unknown',
+                    'latitude' => $geoData['latitude'] ?? 'unknown',
+                    'longitude' => $geoData['longitude'] ?? 'unknown'
+                ]
+            ]);
 
             return response()->json([
                 'status' => 'success',
