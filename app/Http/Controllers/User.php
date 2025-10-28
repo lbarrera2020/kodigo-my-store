@@ -211,8 +211,9 @@ class User extends Controller
     public function getUserById($id)
     {
         try {
+
             //Buscar por ID
-            $user = UserModel::find($id);
+            $user = UserModel::with('sessions')->find($id);
             //verificamos si existe
             if (!$user) {
                 return response()->json([
@@ -233,7 +234,19 @@ class User extends Controller
                     'login_attempts' => $user->login_attempts,
                     'last_login' => $user->last_login,
                     'created_at' => $user->created_at,
-                    'updated_at' => $user->updated_at
+                    'updated_at' => $user->updated_at,
+                    'sessions' => $user->sessions->map(function($session) {
+                        return [
+                            'id' => $session->id,
+                            'ip_address' => $session->ip_address,
+                            'country' => $session->country,
+                            'city' => $session->city,
+                            'latitude' => $session->latitude,
+                            'longitude' => $session->longitude,
+                            'created_at' => $session->created_at,
+                            'updated_at' => $session->updated_at,
+                        ];
+                    })
                 ]
             ], 200);
         } catch (\Exception $e) {
