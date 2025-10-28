@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestSize\Unknown;
 class WEbHookService
 {
     // Aquí puedpries implementar métodos para manejar webhooks.
-    private const WELCOME_EMAIL_WEBHOOK = 'https://lbarrera.app.n8n.cloud/webhook-test/laravel-mail';
+    private const WELCOME_EMAIL_WEBHOOK = 'https://lbarrera.app.n8n.cloud/webhook/laravel-mail';
 
     public function sendWelcomeEmail(array $userData): bool
     {
@@ -23,7 +23,8 @@ class WEbHookService
             ];
 
             $response = Http::timeout(10)->withHeaders([
-                'Content-Type' => 'application/json'
+                'Content-Type' => 'application/json',
+                'API-KEY' => '3181E51A6C21FDF2BE244EBC4BBD3'
             ])->post(self::WELCOME_EMAIL_WEBHOOK, $payload);
 
             if ($response->successful()) {
@@ -56,7 +57,8 @@ class WEbHookService
             ];
 
             $response = Http::timeout(10)->withHeaders([
-                'Content-Type' => 'application/json'
+                'Content-Type' => 'application/json',
+                'API-KEY' => '3181E51A6C21FDF2BE244EBC4BBD3'
             ])->post(self::WELCOME_EMAIL_WEBHOOK, $payload);
 
             if ($response->successful()) {

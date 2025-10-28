@@ -206,4 +206,42 @@ class User extends Controller
             ], 500);
         }
     }
+
+    //endpoint privado para obtener datos del usuario por ID
+    public function getUserById($id)
+    {
+        try {
+            //Buscar por ID
+            $user = UserModel::find($id);
+            //verificamos si existe
+            if (!$user) {
+                return response()->json([
+                    'status' => 'user_not_found',
+                    'message' => 'User not found'
+                ], 404);
+            }
+//retornamos los datos del usuario
+            return response()->json([
+                'status' => 'success',
+                'data' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'lastname' => $user->lastname,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'is_active' => $user->is_active,
+                    'login_attempts' => $user->login_attempts,
+                    'last_login' => $user->last_login,
+                    'created_at' => $user->created_at,
+                    'updated_at' => $user->updated_at
+                ]
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'Database_Error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
 }
+
