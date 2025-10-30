@@ -24,11 +24,7 @@ Route::middleware('api.key')->group(function(){
         Route::get('/{id}', [User::class, 'getUserById'])->middleware('jwt.auth');
     });
     Route::prefix('v1/products')->group(function(){
-        Route::get('/', [ProductController::class, 'index']);
-        Route::post('/', [ProductController::class, 'store'])->middleware('jwt.auth');
-        Route::get('/{product}', [ProductController::class, 'show']);
-        Route::put('/{product}', [ProductController::class, 'update'])->middleware('jwt.auth');
-        Route::delete('/{product}', [ProductController::class, 'destroy'])->middleware('jwt.auth');
+        Route::post('/', [ProductController::class, 'store']);
     });
 
 });

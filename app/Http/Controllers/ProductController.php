@@ -29,6 +29,14 @@ class ProductController extends Controller
      */
     public function store(StoreProductRequest $request)
     {
+        // Debug: Verificar qué datos están llegando
+        \Log::info('Datos recibidos en ProductController::store', [
+            'all_data' => $request->all(),
+            'validated_data' => $request->validated(),
+            'headers' => $request->headers->all(),
+            'content_type' => $request->header('Content-Type')
+        ]);
+
         $product = Product::create($request->validated());
         return response()->json([
             'status' => 'success',

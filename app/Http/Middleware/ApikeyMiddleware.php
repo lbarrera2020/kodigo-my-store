@@ -15,6 +15,8 @@ class ApikeyMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
+        $request->headers->set('Accept', 'application/json');
+        
         $apiKey = $request->header('X-API-KEY');
         //obtener la api key valida desde el archivo .env
         $validApiKey = config('app.api_key');
