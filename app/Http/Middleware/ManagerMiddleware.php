@@ -16,14 +16,14 @@ class ManagerMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         //Verificar que el usuario este autenticado y tenga rol de manager
-        if(!$request->has('role')){
+        if(!$request->has('auth_role')){
             return response()->json([
                 'success' => false,
                 'message' => 'You do not have permission to access this resource.'
             ], 401);
         }
         //verificar que el usuario tenga el rol de manager
-        if($request->input('role') !== 'manager'){
+        if($request->input('auth_role') !== 'manager'){
             return response()->json([
                 'success' => false,
                 'message' => 'You do not have permission to access this resource.'
