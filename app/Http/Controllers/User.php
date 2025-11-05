@@ -256,5 +256,42 @@ class User extends Controller
             ], 500);
         }
     }
+
+    public function refreshToken(Request $request, JWTService $jwtService){
+        //validar que exsta el token de refresco
+        $validator = Validator::make($request->all(),[
+            'refresh_token' => 'required|string'
+        ]);
+        if($validator->fails()){
+            return response()->json([
+                'status' => 'validation_error',
+                'message' => $validator->errors()
+            ], 422);
+        }
+        try{
+            //Decodificar y verificar el token de refresco
+            $decoded = $jwtService->decodeRefreshToken($request->refresh_token);
+            //verificar que sea un refresh token
+            if($decoded->type !== 'refresh_token'){
+                return response()->json([
+                    'status' => 'invalid_token',
+                    'message' => 'Invalid refresh token'
+                ], 401);
+            }
+            //Verificar que el usuario exista y que este activo
+            $user = UserModel::find($decoded->user_id);
+            if(!$user || !$user->is_active){
+                return response()->json([
+                    'status' => 'user_not_inactive',
+                    'message' => 'Account inactive. please contact support.'
+                ], 404);
+            }
+        }catch(\Exception $e){
+            return response()->json([
+                'status' => 'database_error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
 }
 
