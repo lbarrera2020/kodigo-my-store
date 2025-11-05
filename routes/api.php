@@ -4,6 +4,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ImageController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -25,6 +26,8 @@ Route::middleware('api.key')->group(function(){
     });
     Route::prefix('v1/products')->group(function(){
         Route::post('/', [ProductController::class, 'store']);
+        Route::get('/', [ProductController::class, 'index']);
+        Route::post('/upload-image', [ImageController::class, 'upload']);
     });
 
 });
