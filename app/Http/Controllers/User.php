@@ -286,6 +286,19 @@ class User extends Controller
                     'message' => 'Account inactive. please contact support.'
                 ], 404);
             }
+            //Generar nuevos tokens
+            $tokenPayload = [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'role' => $user->role
+            ];
+            //generar nuevo access_token
+            $accessToken = $jwtService->generateAccessToken($tokenPayload);
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Tokens refreshed successfully',
+                'access_token' => $accessToken
+            ], 200);
         }catch(\Exception $e){
             return response()->json([
                 'status' => 'database_error',
